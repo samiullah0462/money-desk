@@ -15,11 +15,28 @@ const SHEETS = { dloan: 'Digital Loans', ploan: 'Loan From Persons', bc: 'BC Sav
 const AMTCOL = { dloan: 4, salary: 4 };   // column holding the amount (default 5 = E)
 const MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
 
+/** JSON responses for the externally hosted UI. */
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Expense Tracker')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return json_({ service: 'Money Desk API', actions: ['getData', 'addEntry', 'markPaid'] });
+}
+
+/** Single entry point for browser calls relayed by the Netlify function. */
+function doPost(e) {
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = String(req.action || '');
+    const p = req.payload || {};
+    if (action === 'getData') return json_({ result: getData() });
+    if (action === 'addEntry') return json_({ result: addEntry(p) });
+    if (action === 'markPaid') return json_({ result: markPaid(p) });
+    return json_({ error: 'Unknown action.' });
+  } catch (err) {
+    return json_({ error: err && err.message ? err.message : String(err) });
+  }
 }
 
 /** Sheet dates may be real dates or text like "17 Nov, 26 / Tue". */

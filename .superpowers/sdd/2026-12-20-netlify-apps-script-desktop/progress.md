@@ -11,8 +11,9 @@
 ## Tasks
 
 - Task 1: Ruling: plan expects `16 days · 5 Jan` but the spec requires `fmt` to keep existing behavior, which yields `05 Jan` — kept current formatting and corrected the test expectation — cost: a one-character display difference from the plan text, no user-facing change from today's app.
-- [ ] Task 1: Shared browser utilities
-- [ ] Task 2: Apps Script JSON API
+- Task 1: complete (commit de6c7ba, tests: `node --test tests/shared.test.js` → exit 0 — 6/6 pass)
+- Task 2: Ruling: VM-created payload objects fail `deepStrictEqual` against host literals because of the separate realm — asserted individual fields instead — cost: none, same behavior covered.
+- Task 2: complete (commit f1497b0, tests: `node --test tests/apps-script.test.js` → exit 0 — 8/8 pass)
 - [ ] Task 3: Netlify relay function
 - [ ] Task 4: Browser API client
 - [ ] Task 5: Rewire the mobile view

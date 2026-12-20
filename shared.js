@@ -58,9 +58,13 @@ export function summarize(D, month) {
 
 let charts = [];
 
-export function drawCharts(D, ctx, ChartCtor, cssFn) {
+export function killCharts() {
   charts.forEach(c => c.destroy());
   charts = [];
+}
+
+export function drawCharts(D, ctx, ChartCtor, cssFn) {
+  killCharts();
   const { rows, by, month, dim } = ctx;
   const Chart = ChartCtor;
   Chart.defaults.color = cssFn('--mute');

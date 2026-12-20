@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f5c58" />
+    <title>Money Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #eef2f1;
+        --card: #fff;
+        --ink: #14232b;
+        --mute: #5d6e75;
+        --line: #d9e1e0;
+        --brand: #0f5c58;
+        --brand-ink: #fff;
+        --food: #d9902f;
+        --office: #2f6f9f;
+        --personal: #b24a62;
+        --home: #6a8f3f;
+        --bad: #b3261e;
+        --good: #1b7a46;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1719;
+          --card: #182326;
+          --ink: #e8f0ef;
+          --mute: #98aaa8;
+          --line: #2a393c;
+          --brand: #3fb5ab;
+          --brand-ink: #06201e;
+          --food: #e8a954;
+          --office: #5da0d2;
+          --personal: #d9758c;
+          --home: #92b866;
+          --bad: #ff8a80;
+          --good: #6fd39b;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.45 Manrope,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        padding: env(safe-area-inset-top) 0
+          calc(76px + env(safe-area-inset-bottom));
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+        font-weight: 800;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      select,
+      input,
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      select,
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        min-height: 46px;
+      }
+      select:focus,
+      input:focus,
+      button:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 1px;
+      }
+      #month {
+        width: auto;
+        font-weight: 600;
+      }
+      #refresh {
+        flex: none;
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-weight: 600;
+        min-height: 46px;
+      }
+      .hero {
+        background: var(--brand);
+        color: var(--brand-ink);
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 12px;
+      }
+      .hero small {
+        opacity: 0.85;
+        font-size: 13px;
+      }
+      .hero .big {
+        font-size: clamp(32px, 9vw, 46px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        margin: 4px 0;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .kpi,
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .kpi small,
+      .card h2 {
+        color: var(--mute);
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .kpi b {
+        display: block;
+        font-size: 19px;
+        margin-top: 2px;
+      }
+      .kpi i {
+        display: block;
+        width: 100%;
+        height: 4px;
+        border-radius: 2px;
+        margin-top: 8px;
+        background: var(--line);
+        position: relative;
+        overflow: hidden;
+      }
+      .kpi i::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--w, 0%);
+        background: var(--c, var(--brand));
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr;
+      }
+      .chart {
+        position: relative;
+        height: 240px;
+        margin-top: 8px;
+      }
+      .up {
+        color: var(--bad);
+      }
+      .down {
+        color: var(--good);
+      }
+      .list {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+      }
+      .list li {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .list li:first-child {
+        border-top: 0;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .list .t {
+        flex: 1;
+        min-width: 0;
+      }
+      .list .t div {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .list .t small {
+        color: var(--mute);
+      }
+      .list b {
+        white-space: nowrap;
+      }
+      nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      nav button {
+        flex: 1;
+        border: 0;
+        background: none;
+        padding: 14px 0;
+        font-weight: 600;
+        color: var(--mute);
+        min-height: 56px;
+      }
+      nav button[aria-selected="true"] {
+        color: var(--brand);
+        box-shadow: inset 0 3px 0 var(--brand);
+      }
+      .view {
+        display: none;
+      }
+      .view.on {
+        display: block;
+      }
+      form {
+        display: grid;
+        gap: 12px;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .types {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .types button {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 10px;
+        padding: 12px 0;
+        font-weight: 600;
+        min-height: 46px;
+      }
+      .types button[aria-pressed="true"] {
+        background: var(--brand);
+        color: var(--brand-ink);
+        border-color: var(--brand);
+      }
+      .save {
+        border: 0;
+        background: var(--brand);
+        color: var(--brand-ink);
+        border-radius: 12px;
+        padding: 15px;
+        font-weight: 800;
+        min-height: 52px;
+      }
+      .save:disabled {
+        opacity: 0.6;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(84px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 11px 16px;
+        border-radius: 10px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+        max-width: 90%;
+        text-align: center;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+      .empty,
+      .err {
+        text-align: center;
+        color: var(--mute);
+        padding: 30px 10px;
+      }
+      .err {
+        color: var(--bad);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .pay {
+        border: 1px solid var(--brand);
+        background: none;
+        color: var(--brand);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 600;
+        min-height: 40px;
+      }
+      .sub {
+        color: var(--mute);
+        font-size: 13px;
+        font-weight: 600;
+        margin: 16px 0 6px;
+      }
+      @media (min-width: 720px) {
+        .kpis {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .wide {
+          grid-column: 1/-1;
+        }
+        .hero {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section id="dash" class="view on">
+        <header>
+          <h1>Expense Tracker</h1>
+          <select id="month" aria-label="Month"></select>
+          <button id="refresh" type="button" aria-label="Refresh from sheet">Refresh</button>
+        </header>
+        <div id="body"><div class="empty">Loading your sheet…</div></div>
+      </section>
+
+      <section id="add" class="view">
+        <header><h1>Add expense</h1></header>
+        <form id="f" autocomplete="off">
+          <label
+            ><span>Add</span
+            ><select id="kind"></select
+          ></label>
+          <label>Date<input type="date" id="date" required /></label>
+          <label id="ldesc"><span>Description</span><input id="desc" /></label>
+          <label id="lcat"
+            ><span>Category</span
+            ><input id="cat" list="catlist" placeholder="Pick or type"
+          /></label>
+          <datalist id="catlist"></datalist>
+          <label
+            ><span id="lamt">Amount (Rs)</span
+            ><input
+              id="amt"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              placeholder="0"
+              required
+          /></label>
+          <label id="lx" hidden
+            ><span>Opening balance</span
+            ><input id="x" type="number" inputmode="decimal" min="0" step="any"
+          /></label>
+          <button class="save" id="save" type="submit">Save</button>
+        </form>
+      </section>
+
+      <section id="dues" class="view">
+        <header><h1>Dues</h1></header>
+        <div id="duebody"></div>
+      </section>
+    </div>
+
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-v="dash">Dashboard</button>
+      <button role="tab" aria-selected="false" data-v="add">Add</button>
+      <button role="tab" aria-selected="false" data-v="dues">Dues</button>
+    </nav>
+    <div id="toast" role="status"></div>
+
+    <script type="module" src="./mobile.js"></script>
+  </body>
+</html>

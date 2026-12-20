@@ -16,7 +16,10 @@
 - Task 2: complete (commit f1497b0, tests: `node --test tests/apps-script.test.js` → exit 0 — 8/8 pass)
 - Task 3: complete (commit 42e1e78, tests: `node --test tests/proxy.test.js` → exit 0 — 9/9 pass)
 - Task 4: complete (commit 24a1feb, tests: `node --test tests/api-client.test.js` → exit 0 — 5/5 pass)
-- [ ] Task 3: Netlify relay function
-- [ ] Task 4: Browser API client
-- [ ] Task 5: Rewire the mobile view
-- [ ] Task 6: Desktop view
+- Task 5: Ruling: renamed `Index.html` to `index.html` — Netlify's publish root is case-sensitive on Linux and expects lowercase — cost: Apps Script no longer has an HTML page to serve, which is intended.
+- Task 5: Ruling: moved the mobile inline script into `mobile.js` and loaded it as a module — avoids a 500-line inline edit and makes the page's data calls testable — cost: one extra static file.
+- Task 5: Ruling: an external formatter rewrote `Index.html` into 2-space HTML before this task; behavior was verified intact and preserved — cost: a large formatting-only diff.
+- Task 5: complete (commit c2bfc3f, tests: `node --test` → exit 0 — 33/33 pass)
+- Task 6: Ruling: plan expects `#c1`–`#c4` and the transaction `<table>` to be static in `desktop.html`, but they are rendered by `desktop.js` like the original mobile view so Chart.js sees visible canvases and month/view switches recreate charts cleanly — moved those assertions to the rendering script — cost: none functionally, one test assertion relocated.
+- Task 6: Ruling: `tests/shared.test.js` was changed in Task 5 to cover `killCharts` but was missed by that task's `git add`; bundled into this task's commit — cost: none, all changes now tracked.
+- Task 6: complete (tests: `node --test` → exit 0 — 37/37 pass)

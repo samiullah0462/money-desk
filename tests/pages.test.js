@@ -29,3 +29,36 @@ test('wide screens open the desktop view unless mobile was forced', () => {
   assert.match(script, /mdForceMobile/);
   assert.match(script, /\.\/desktop\.html/);
 });
+
+const desktop = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+const desktopScript = fs.readFileSync(new URL('../desktop.js', import.meta.url), 'utf8');
+
+test('desktop view uses the static API client instead of google.script.run', () => {
+  assert.doesNotMatch(desktop, /google\.script\.run/);
+  assert.doesNotMatch(desktopScript, /google\.script\.run/);
+  assert.match(desktop, /src="\.\/desktop\.js"/);
+  assert.match(desktopScript, /from '\.\/api\.js'/);
+  assert.match(desktopScript, /from '\.\/shared\.js'/);
+});
+
+test('desktop view has sidebar navigation and dashboard containers', () => {
+  for (const v of ['dash', 'add', 'dues']) {
+    assert.match(desktop, new RegExp('data-v="' + v + '"'));
+  }
+  for (const id of ['month', 'refresh', 'dashbody', 'duebody']) {
+    assert.match(desktop, new RegExp('id="' + id + '"'));
+  }
+  for (const id of ['c1', 'c2', 'c3', 'c4']) {
+    assert.match(desktopScript, new RegExp('id="' + id + '"'));
+  }
+  assert.match(desktopScript, /<table/);
+});
+
+test('desktop view can switch back to the mobile view', () => {
+  assert.match(desktopScript, /sessionStorage\.mdForceMobile\s*=\s*'1'/);
+  assert.match(desktopScript, /\.\/index\.html/);
+});
+
+test('desktop layout collapses its sidebar on narrow screens', () => {
+  assert.match(desktop, /@media\s*\(max-width:\s*900px\)/);
+});

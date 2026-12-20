@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  rs, esc, monthName, prevMonth, fmt, summarize
+  rs, esc, monthName, prevMonth, fmt, summarize, drawCharts, killCharts
 } from '../shared.js';
 
 const D = {
@@ -50,4 +50,22 @@ test('summarize uses hand-checked December totals', () => {
   assert.equal(s.left, 3900);
   assert.equal(s.hasSalary, true);
   assert.equal(s.nsTxt, '16 days · 05 Jan');
+});
+
+test('killCharts destroys the charts created by drawCharts', () => {
+  const destroyed = [];
+  class FakeChart {
+    constructor() { this.destroy = () => destroyed.push(1); }
+  }
+  FakeChart.defaults = { color: '', font: {}, borderColor: '' };
+  globalThis.document = { querySelector: () => ({}) };
+  try {
+    const s = summarize(D, '2026-12');
+    drawCharts(D, { rows: s.rows, by: s.by, month: '2026-12', dim: s.dim }, FakeChart, () => '#000');
+    killCharts();
+    assert.equal(destroyed.length, 4);
+  } finally {
+    delete globalThis.document;
+    killCharts();
+  }
 });

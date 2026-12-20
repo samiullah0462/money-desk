@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5c58">
+  <title>Money Desk · Desktop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root{--bg:#eef2f1;--card:#fff;--ink:#14232b;--mute:#5d6e75;--line:#d9e1e0;--brand:#0f5c58;--brand-ink:#fff;
+      --food:#d9902f;--office:#2f6f9f;--personal:#b24a62;--home:#6a8f3f;--bad:#b3261e;--good:#1b7a46}
+    @media(prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#182326;--ink:#e8f0ef;--mute:#98aaa8;--line:#2a393c;--brand:#3fb5ab;--brand-ink:#06201e;
+      --food:#e8a954;--office:#5da0d2;--personal:#d9758c;--home:#92b866;--bad:#ff8a80;--good:#6fd39b}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;background:var(--card);border-right:1px solid var(--line);
+      display:flex;flex-direction:column;gap:10px}
+    .brand{font-size:19px;font-weight:800;color:var(--brand);padding:0 8px 18px;letter-spacing:-.02em}
+    .sidebar nav{display:grid;gap:6px}
+    .sidebar nav button{border:0;background:none;text-align:left;padding:12px 14px;border-radius:10px;font-weight:600;color:var(--mute);cursor:pointer}
+    .sidebar nav button[aria-selected=true]{background:var(--brand);color:var(--brand-ink)}
+    .side-foot{margin-top:auto;display:grid;gap:8px}
+    .side-foot button,.side-foot a{border:1px solid var(--line);background:none;color:var(--brand);border-radius:10px;
+      padding:10px 12px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+    .main{min-width:0;padding:24px 34px 56px;max-width:1600px;width:100%}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+    .topbar h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.02em}
+    .topbar .sub{color:var(--mute);font-size:13px;margin-top:2px}
+    select,input,button{font:inherit;color:inherit}
+    select,input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;width:100%}
+    select:focus,input:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+    #month{width:auto;min-width:190px;font-weight:600}
+    .hero{background:var(--brand);color:var(--brand-ink);border-radius:18px;padding:24px 26px;margin-bottom:16px;
+      display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+    .hero small{opacity:.85;font-size:13px}
+    .hero .big{font-size:clamp(34px,4vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:5px 0 0}
+    .hero .delta{font-weight:700;font-size:14px;white-space:nowrap}
+    .up{color:var(--bad)}.down{color:var(--good)}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+    .kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .kpi small,.card h2{color:var(--mute);font-size:12px;font-weight:700;margin:0;text-transform:uppercase;letter-spacing:.04em}
+    .kpi b{display:block;font-size:21px;margin-top:5px}
+    .kpi i{display:block;width:100%;height:4px;border-radius:2px;margin-top:10px;background:var(--line);position:relative;overflow:hidden}
+    .kpi i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--c,var(--brand))}
+    .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .chart-grid .wide{grid-column:1/-1}
+    .chart{position:relative;height:270px;margin-top:12px}
+    .card{margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+    td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+    td b{font-weight:700}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+    .form-card{max-width:900px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    label{display:grid;gap:6px;font-weight:600;font-size:13px;color:var(--mute)}
+    .full{grid-column:1/-1}
+    .types{display:flex;flex-wrap:wrap;gap:8px}
+    .types button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+    .types button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+    .save{border:0;background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:14px 20px;font-weight:800;min-height:50px;cursor:pointer}
+    .save:disabled{opacity:.6}
+    .pay{border:1px solid var(--brand);background:none;color:var(--brand);border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer}
+    .empty,.err{text-align:center;color:var(--mute);padding:36px 12px}
+    .err{color:var(--bad)}
+    [hidden]{display:none!important}
+    .view{display:none}.view.on{display:block}
+    #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+      padding:11px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:5}
+    #toast.show{opacity:1}
+    @media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;align-items:center;
+      padding:12px;gap:12px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0;white-space:nowrap}
+      .sidebar nav{display:flex}.sidebar nav button{white-space:nowrap;padding:9px 12px}.side-foot{margin:0 0 0 auto;display:flex}
+      .main{padding:16px}.kpis{grid-template-columns:repeat(2,1fr)}.chart-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Money Desk</div>
+      <nav aria-label="Sections">
+        <button type="button" aria-selected="true" data-v="dash">Dashboard</button>
+        <button type="button" aria-selected="false" data-v="add">Add entry</button>
+        <button type="button" aria-selected="false" data-v="dues">Dues</button>
+      </nav>
+      <div class="side-foot">
+        <button id="refresh" type="button">Refresh from sheet</button>
+        <a id="mobile-link" href="./index.html">Mobile view</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div><h1 id="page-title">Dashboard</h1><div class="sub" id="page-sub">Your money at a glance</div></div>
+        <select id="month" aria-label="Month"></select>
+      </div>
+
+      <section id="view-dash" class="view on">
+        <div id="dashbody"><div class="empty">Loading your sheet…</div></div>
+      </section>
+
+      <section id="view-add" class="view">
+        <div class="card form-card">
+          <h2>Add entry</h2>
+          <form id="f" autocomplete="off" class="form-grid" style="margin-top:16px">
+            <label class="full"><span>Add</span><select id="kind"></select></label>
+            <label><span>Date</span><input type="date" id="date" required></label>
+            <label><span>Amount (Rs)</span><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+            <label id="ldesc"><span>Description</span><input id="desc"></label>
+            <label id="lcat"><span>Category</span><input id="cat" list="catlist" placeholder="Pick or type"></label>
+            <datalist id="catlist"></datalist>
+            <label id="lx" hidden><span>Opening balance</span><input id="x" type="number" inputmode="decimal" min="0" step="any"></label>
+            <div class="full"><button class="save" id="save" type="submit">Save entry</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-dues" class="view">
+        <div class="card"><h2>Outstanding</h2><div id="duebody"></div></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" role="status"></div>
+  <script type="module" src="./desktop.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@
 - Task 1: complete (commit de6c7ba, tests: `node --test tests/shared.test.js` → exit 0 — 6/6 pass)
 - Task 2: Ruling: VM-created payload objects fail `deepStrictEqual` against host literals because of the separate realm — asserted individual fields instead — cost: none, same behavior covered.
 - Task 2: complete (commit f1497b0, tests: `node --test tests/apps-script.test.js` → exit 0 — 8/8 pass)
+- Task 3: complete (commit 42e1e78, tests: `node --test tests/proxy.test.js` → exit 0 — 9/9 pass)
 - [ ] Task 3: Netlify relay function
 - [ ] Task 4: Browser API client
 - [ ] Task 5: Rewire the mobile view

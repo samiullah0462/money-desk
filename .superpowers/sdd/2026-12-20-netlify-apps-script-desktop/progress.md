@@ -22,4 +22,4 @@
 - Task 5: complete (commit c2bfc3f, tests: `node --test` → exit 0 — 33/33 pass)
 - Task 6: Ruling: plan expects `#c1`–`#c4` and the transaction `<table>` to be static in `desktop.html`, but they are rendered by `desktop.js` like the original mobile view so Chart.js sees visible canvases and month/view switches recreate charts cleanly — moved those assertions to the rendering script — cost: none functionally, one test assertion relocated.
 - Task 6: Ruling: `tests/shared.test.js` was changed in Task 5 to cover `killCharts` but was missed by that task's `git add`; bundled into this task's commit — cost: none, all changes now tracked.
-- Task 6: complete (tests: `node --test` → exit 0 — 37/37 pass)
+- Task 6: complete (commit dc2d3a1, tests: `node --test` → exit 0 — 37/37 pass)

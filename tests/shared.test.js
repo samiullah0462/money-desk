@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   rs, esc, monthName, prevMonth, fmt, summarize, drawCharts, killCharts
-} from '../shared.js';
+} from '../public/shared.js';
 
 const D = {
   today: '2026-12-20',

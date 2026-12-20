@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { api } from '../api.js';
+import { api } from '../public/api.js';
 
 afterEach(() => { delete globalThis.fetch; });
 

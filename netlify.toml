@@ -1,3 +1,9 @@
 [build]
-  publish = "."
+  publish = "public"
   functions = "netlify/functions"
+
+# The browser calls /api/money; Netlify serves functions at /.netlify/functions by default.
+[[redirects]]
+  from = "/api/money"
+  to = "/.netlify/functions/api"
+  status = 200

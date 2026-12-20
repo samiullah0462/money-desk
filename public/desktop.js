@@ -28,8 +28,9 @@ function load() {
   api('getData')
     .then((d) => { D = d; init(); })
     .catch((e) => {
-      $('#dashbody').innerHTML =
-        '<div class="err">Could not read the sheet: ' + esc(e.message || e) + '</div>';
+      const m = 'Could not read the sheet: ' + (e.message || e);
+      $('#dashbody').innerHTML = '<div class="err">' + esc(m) + '</div>';
+      toast(m); // visible even when the dashboard view is hidden
     });
 }
 

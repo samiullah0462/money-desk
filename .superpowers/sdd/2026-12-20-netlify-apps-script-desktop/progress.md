@@ -23,3 +23,13 @@
 - Task 6: Ruling: plan expects `#c1`–`#c4` and the transaction `<table>` to be static in `desktop.html`, but they are rendered by `desktop.js` like the original mobile view so Chart.js sees visible canvases and month/view switches recreate charts cleanly — moved those assertions to the rendering script — cost: none functionally, one test assertion relocated.
 - Task 6: Ruling: `tests/shared.test.js` was changed in Task 5 to cover `killCharts` but was missed by that task's `git add`; bundled into this task's commit — cost: none, all changes now tracked.
 - Task 6: complete (commit dc2d3a1, tests: `node --test` → exit 0 — 37/37 pass)
+
+## Whole-branch review
+
+- Critical: `/api/money` was not routed to the Netlify Function (default path is `/.netlify/functions/api`), so every browser call would 404 in production — added a `[[redirects]]` rewrite in `netlify.toml` and a config test — cost: none, required for the app to work at all.
+- Important: desktop Refresh errors were written only into the hidden dashboard view when Add or Dues was active — added a visible toast in the catch — cost: none.
+- Important: no test pinned the deployed route or module loading — added `netlify.toml` route assertions and `type="module"` assertions — cost: three extra tests.
+- Important: `publish = "."` exposed `code.gs` and the function source as static files — moved browser assets to `public/` and set `publish = "public"` — cost: six file moves and updated test paths; deviates from the plan's Task 3 text, but keeps server-side source private.
+- Minor (deferred): desktop dues rendering duplicates `shared.js:duesMarkup` — a future refactor can extract a shared data helper; no behavior difference today.
+- Minor: stale `code.gs` header still named `Index.html` — corrected.
+- Review fixes complete (tests: `node --test` → exit 0 — 40/40 pass)

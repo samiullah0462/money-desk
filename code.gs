@@ -1,6 +1,6 @@
 /**
- * Money Desk web app for the "Financial_Management_System" sheet.
- * Project files: Code.gs (this) + Index.html
+ * Money Desk sheet API for the "Financial_Management_System" sheet.
+ * Apps Script serves JSON only; the UI is hosted separately on Netlify.
  */
 const SS_ID = '151tFN8TINhNTsbjVEWhc5M_qSLsUFok1pnXjR3O02GI';
 const DF = 'dd MMM, yy / ddd';

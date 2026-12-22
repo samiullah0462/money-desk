@@ -56,7 +56,7 @@ function render() {
   const { rows, total, delta, by, dim, days, top, hasSalary, net, left, nsTxt } = s;
 
   let h = '<div class="hero"><div><small>Spent in ' + monthName(m) + '</small>' +
-    '<div class="big">' + rs(total) + '</div></div><small>' +
+    '<div class="big">' + rs(total) + '</div></div><small class="delta">' +
     (delta === null ? 'No data for last month' : '<span>' + (delta > 0 ? '▲ ' : '▼ ') +
       Math.abs(delta).toFixed(0) + '% vs ' + monthName(pm) + '</span>') + '</small></div>';
   h += '<div class="kpis">' +

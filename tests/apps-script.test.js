@@ -117,3 +117,17 @@ test('doPost rejects a request without the shared secret', () => {
   ctx.doPost({ postData: { contents: JSON.stringify({ action: 'getData' }) } });
   assert.deepEqual(last(outputs), { error: 'Unauthorized.' });
 });
+
+test('fmtDate_ ignores only the typed column error', () => {
+  const { ctx } = loadCode();
+  ctx.SpreadsheetApp.flush = () => {};
+  const failing = message => ({ setNumberFormat() { throw new Error(message); } });
+  ctx.fmtDate_(failing("You can't set the number format of cells in a typed column."));
+  assert.throws(() => ctx.fmtDate_(failing('Other failure')), /Other failure/);
+});
+
+test('loan status, not Date Paid, decides whether a loan is open', () => {
+  const { ctx } = loadCode();
+  assert.equal(ctx.unpaid_(' Unpaid'), true);
+  assert.equal(ctx.unpaid_(' Paid'), false);
+});

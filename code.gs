@@ -28,6 +28,8 @@ function doGet() {
 function doPost(e) {
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const secret = PropertiesService.getScriptProperties().getProperty('API_SECRET');
+    if (!secret || req.secret !== secret) return json_({ error: 'Unauthorized.' });
     const action = String(req.action || '');
     const p = req.payload || {};
     if (action === 'getData') return json_({ result: getData() });
@@ -63,6 +65,18 @@ function feeAmt_(v, today) {
   const due = parseDate_(v[5]);
   return (due && today > due) ? (Number(v[7]) || v[6]) : v[6];
 }
+/** Table (typed) columns reject number formats and already format their own dates. */
+function fmtDate_(range) {
+  SpreadsheetApp.flush(); // surface earlier write errors outside the try
+  try {
+    range.setNumberFormat(DF);
+    SpreadsheetApp.flush();
+  } catch (err) {
+    if (!/typed column/i.test(err.message)) throw err;
+  }
+}
+/** A loan is open while Status says Unpaid; "Date Paid" may already hold the due date. */
+function unpaid_(status) { return String(status).trim().toLowerCase() === 'unpaid'; }
 function today_() { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
 
 /** Everything the app needs, in one call. */
@@ -84,9 +98,9 @@ function getData() {
   });
 
   const dues = { dloans: [], ploans: [], fees: [] };
-  get('Digital Loans').forEach(function (r, i) {   // unpaid = has amount, no "Date Paid"
-    if (i && typeof r[3] === 'number' && !String(r[7]).trim())
-      dues.dloans.push({ row: i + 1, d: iso(parseDate_(r[1])), who: String(r[2]), a: Number(r[6]) || r[3] });
+  get('Digital Loans').forEach(function (r, i) {   // unpaid = has amount, Status "Unpaid"
+    if (i && typeof r[3] === 'number' && unpaid_(r[10]))   // Balance is a running total, so use Credit - Debit
+      dues.dloans.push({ row: i + 1, d: iso(parseDate_(r[1])), who: String(r[2]), a: (Number(r[6]) || r[3]) - (Number(r[8]) || 0) });
   });
   get('Loan From Persons').forEach(function (r, i) {
     if (i && typeof r[4] === 'number' && !String(r[2]).trim())
@@ -137,7 +151,7 @@ function addEntry(p) {
     const s = function (c, v) { sh.getRange(row, c).setValue(v); };
     const sr = sh.getRange(row, 1);
     if (sr.isBlank()) sr.setValue((Number(sh.getRange(row - 1, 1).getValue()) || 0) + 1);
-    s(2, date); sh.getRange(row, 2).setNumberFormat(DF);
+    s(2, date); fmtDate_(sh.getRange(row, 2));
 
     if (TYPES[k]) { s(3, desc); s(4, cat); s(5, amount); }
     else if (k === 'dloan') { s(3, cat); s(4, amount); }            // charges/credit/status stay as your formulas
@@ -164,10 +178,10 @@ function markPaid(p) {
   try {
     const sh = SpreadsheetApp.openById(SS_ID).getSheetByName(names[k]);
     const v = sh.getRange(r, 1, 1, 11).getValues()[0], today = today_();
-    const d = function (c) { sh.getRange(r, c).setValue(today).setNumberFormat(DF); };
+    const d = function (c) { const x = sh.getRange(r, c); x.setValue(today); fmtDate_(x); };
     let amt;
     if (k === 'dloan') {
-      if (typeof v[3] !== 'number' || String(v[7]).trim()) throw new Error('Already paid.');
+      if (typeof v[3] !== 'number' || !unpaid_(v[10])) throw new Error('Already paid.');
       amt = Number(v[6]) || v[3]; d(8); put_(sh, r, 9, amt); put_(sh, r, 10, 0); put_(sh, r, 11, 'Paid');
     } else if (k === 'ploan') {
       if (typeof v[4] !== 'number' || String(v[2]).trim()) throw new Error('Already paid.');

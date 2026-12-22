@@ -7,7 +7,7 @@ const originalUrl = process.env.APPS_SCRIPT_URL;
 let calls;
 
 function event(body, httpMethod = 'POST') {
-  return { httpMethod, body: typeof body === 'string' ? body : JSON.stringify(body) };
+  return { httpMethod, body: typeof body === 'string' ? body : JSON.stringify({ passcode: 'pass', ...body }) };
 }
 
 function stubUpstream(responseText, ok = true, status = 200) {
@@ -19,6 +19,8 @@ function stubUpstream(responseText, ok = true, status = 200) {
 
 beforeEach(() => {
   process.env.APPS_SCRIPT_URL = URL_VALUE;
+  process.env.APP_PASSCODE = 'pass';
+  process.env.API_SECRET = 'secret';
   calls = [];
 });
 
@@ -63,14 +65,14 @@ test('relay forwards getData and returns the upstream result', async () => {
   assert.equal(calls[0].url, URL_VALUE);
   assert.equal(calls[0].options.method, 'POST');
   assert.equal(calls[0].options.headers['Content-Type'], 'text/plain;charset=utf-8');
-  assert.deepEqual(JSON.parse(calls[0].options.body), { action: 'getData', payload: {} });
+  assert.deepEqual(JSON.parse(calls[0].options.body), { action: 'getData', payload: {}, secret: 'secret' });
 });
 
 test('relay forwards a write payload unchanged', async () => {
   stubUpstream(JSON.stringify({ result: { ok: true } }));
   const payload = { kind: 'food', amount: 250, date: '2026-12-20' };
   await handler(event({ action: 'addEntry', payload }));
-  assert.deepEqual(JSON.parse(calls[0].options.body), { action: 'addEntry', payload });
+  assert.deepEqual(JSON.parse(calls[0].options.body), { action: 'addEntry', payload, secret: 'secret' });
 });
 
 test('relay surfaces an upstream error message', async () => {
@@ -90,4 +92,10 @@ test('relay reports an unreadable upstream response', async () => {
   stubUpstream('not json');
   const res = await handler(event({ action: 'getData' }));
   assert.equal(res.statusCode, 502);
+});
+
+test('relay rejects a wrong passcode without calling the sheet', async () => {
+  const res = await handler(event({ action: 'getData', passcode: 'nope' }));
+  assert.equal(res.statusCode, 401);
+  assert.equal(calls.length, 0);
 });

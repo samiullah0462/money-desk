@@ -8,6 +8,7 @@ function loadCode() {
   const outputs = [];
   const ctx = {
     console,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'secret' }) },
     ContentService: {
       MimeType: { JSON: 'application/json' },
       createTextOutput: text => ({
@@ -25,7 +26,7 @@ function loadCode() {
 }
 
 function post(ctx, action, payload = {}) {
-  return ctx.doPost({ postData: { contents: JSON.stringify({ action, payload }) } });
+  return ctx.doPost({ postData: { contents: JSON.stringify({ action, payload, secret: 'secret' }) } });
 }
 
 function last(outputs) {
@@ -109,4 +110,10 @@ test('feeAmt_ uses the late amount after the due date', () => {
   const v = ['', '', '', '', '', '17 Nov, 26 / Tue', 100, 150, 0];
   assert.equal(ctx.feeAmt_(v, new Date(2026, 11, 20)), 150);
   assert.equal(ctx.feeAmt_(v, new Date(2026, 9, 20)), 100);
+});
+
+test('doPost rejects a request without the shared secret', () => {
+  const { ctx, outputs } = loadCode();
+  ctx.doPost({ postData: { contents: JSON.stringify({ action: 'getData' }) } });
+  assert.deepEqual(last(outputs), { error: 'Unauthorized.' });
 });

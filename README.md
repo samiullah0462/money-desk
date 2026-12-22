@@ -20,6 +20,15 @@ The browser never calls `script.google.com` directly, so CORS does not apply.
 
 Use **Refresh** in either view after editing the Google Sheet by hand.
 
+## Security
+
+Set these before using the app; requests are refused without them.
+
+- Netlify environment variables: `APP_PASSCODE` (what you type in the app; make it long) and `API_SECRET` (a different long random string).
+- Apps Script, Project Settings, Script properties: `API_SECRET`, same value as in Netlify.
+
+After changing `code.gs`, update the existing deployment with a new version, then redeploy Netlify.
+
 ## Tests
 
 ```

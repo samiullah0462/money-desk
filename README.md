@@ -29,6 +29,14 @@ Set these before using the app; requests are refused without them.
 
 After changing `code.gs`, update the existing deployment with a new version, then redeploy Netlify.
 
+Changed environment variables only reach the site with a new production deploy. Start one
+from the latest commit on `main`, for example by pushing a commit. If a deploy fails with
+`git ref refs/heads/<commit id> does not exist`, Netlify was asked to build a commit id as
+if it were a branch: retrying that deploy repeats the error, so start a new one from `main`.
+
+Avoid short or common passcodes such as `1234`. Besides being easy to guess, they can match
+sample values in the tests or docs, and Netlify's secret scanning then fails the build.
+
 ## Tests
 
 ```

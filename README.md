@@ -1,8 +1,33 @@
 # Money Desk
 
-The UI is a static site on Netlify. The spreadsheet logic stays in Google Apps Script.
+A personal finance app that uses Google Sheets as its database. The UI is a static site on
+Netlify, and the spreadsheet logic runs in Google Apps Script.
+
+```
+Browser  ->  Netlify function (/api/money)  ->  Apps Script (code.gs)  ->  Google Sheet
+```
+
+## Features
+
+- Dashboard with monthly totals, charts and latest transactions, on mobile and desktop.
+- Add expenses (Food, Office, Personal, Home), loans, BC savings and salary.
+- Amounts can be sums such as `130*2+250`; the sheet keeps them as formulas.
+- Food, Personal and Home entries can join the same day's line (`Daal Mash + Biryani`,
+  `=230+510`). The line keeps its first category. Office always gets a new row.
+- Mark digital loans, personal loans and university instalments as paid. A digital loan is
+  open while its **Status** is `Unpaid`.
+- Passcode protected. The browser saves only a SHA-256 hash of the passcode; treat it like
+  the passcode itself, since it is enough to sign in.
+
+## Sheet tabs
+
+`Food Expenses`, `Office Expenses`, `Personal Expenses`, `Home Expenses`, `Digital Loans`,
+`Loan From Persons`, `BC Savings` and `Salary`. The university fee tab is also read; see
+`code.gs` for its name and the column layouts. Set `SS_ID` in `code.gs` to your spreadsheet.
 
 ## Deploy
+
+Set the passcode and secret from [Security](#security) first.
 
 1. In Apps Script, replace `code.gs` with the version in this folder and deploy it as a
    **web app** executing as you, with access **Anyone**. Copy the `/exec` URL.

@@ -206,6 +206,12 @@
         height: 240px;
         margin-top: 8px;
       }
+      /* stop charts and long text from stretching the phone layout */
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .card, .kpi, .list .t { min-width: 0; }
+      .kpi b, .list .t { overflow-wrap: anywhere; }
+      .chart canvas { max-width: 100%; }
       .up {
         color: var(--bad);
       }
@@ -292,7 +298,7 @@
       }
       .types {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
       }
       .types button {
@@ -367,10 +373,10 @@
       }
       @media (min-width: 720px) {
         .kpis {
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(4, minmax(0, 1fr));
         }
         .grid {
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .wide {
           grid-column: 1/-1;
@@ -417,11 +423,10 @@
             ><span id="lamt">Amount (Rs)</span
             ><input
               id="amt"
-              type="number"
-              inputmode="decimal"
-              min="0"
-              step="any"
-              placeholder="0"
+              type="text"
+              inputmode="tel"
+              autocomplete="off"
+              placeholder="0 or 130*2+250"
               required
           /></label>
           <label id="lx" hidden

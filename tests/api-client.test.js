@@ -15,7 +15,7 @@ test('api posts the action and payload to /api/money', async () => {
   assert.equal(call.url, '/api/money');
   assert.equal(call.options.method, 'POST');
   assert.equal(call.options.headers['Content-Type'], 'application/json');
-  assert.deepEqual(JSON.parse(call.options.body), { action: 'addEntry', payload: { kind: 'food', amount: 100 }, passcode: '' });
+  assert.deepEqual(JSON.parse(call.options.body), { action: 'addEntry', payload: { kind: 'food', amount: 100 }, passHash: '' });
   assert.deepEqual(result, { ok: true });
 });
 
@@ -27,7 +27,7 @@ test('api sends an empty payload when none is given', async () => {
   };
 
   await api('getData');
-  assert.deepEqual(JSON.parse(call.options.body), { action: 'getData', payload: {}, passcode: '' });
+  assert.deepEqual(JSON.parse(call.options.body), { action: 'getData', payload: {}, passHash: '' });
 });
 
 test('api rejects with the server error message', async () => {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { handler } from '../netlify/functions/api.js';
@@ -7,7 +8,7 @@ const originalUrl = process.env.APPS_SCRIPT_URL;
 let calls;
 
 function event(body, httpMethod = 'POST') {
-  return { httpMethod, body: typeof body === 'string' ? body : JSON.stringify({ passcode: 'pass', ...body }) };
+  return { httpMethod, body: typeof body === 'string' ? body : JSON.stringify({ passHash: createHash('sha256').update('pass').digest('hex'), ...body }) };
 }
 
 function stubUpstream(responseText, ok = true, status = 200) {
@@ -95,7 +96,7 @@ test('relay reports an unreadable upstream response', async () => {
 });
 
 test('relay rejects a wrong passcode without calling the sheet', async () => {
-  const res = await handler(event({ action: 'getData', passcode: 'nope' }));
+  const res = await handler(event({ action: 'getData', passHash: 'nope' }));
   assert.equal(res.statusCode, 401);
   assert.equal(calls.length, 0);
 });

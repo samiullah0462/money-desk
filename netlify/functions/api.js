@@ -26,7 +26,7 @@ export const handler = async event => {
   const passcode = process.env.APP_PASSCODE;
   const secret = process.env.API_SECRET;
   if (!passcode || !secret) return reply(500, { error: 'APP_PASSCODE and API_SECRET must be configured.' });
-  if (!req || typeof req.passcode !== 'string' || !same(req.passcode, passcode)) {
+  if (!req || typeof req.passHash !== 'string' || !same(req.passHash, digest(passcode.trim()).toString('hex'))) {
     return reply(401, { error: 'Wrong or missing passcode.' });
   }
 

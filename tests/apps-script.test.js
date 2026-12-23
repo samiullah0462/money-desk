@@ -131,3 +131,9 @@ test('loan status, not Date Paid, decides whether a loan is open', () => {
   assert.equal(ctx.unpaid_(' Unpaid'), true);
   assert.equal(ctx.unpaid_(' Paid'), false);
 });
+
+test('calc_ evaluates sums and rejects other input', () => {
+  const { ctx } = loadCode();
+  assert.equal(ctx.calc_('130*2+250'), 510);
+  assert.ok(Number.isNaN(ctx.calc_('alert(1)')));
+});

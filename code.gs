@@ -77,6 +77,11 @@ function fmtDate_(range) {
 }
 /** A loan is open while Status says Unpaid; "Date Paid" may already hold the due date. */
 function unpaid_(status) { return String(status).trim().toLowerCase() === 'unpaid'; }
+/** Plain arithmetic only; anything else gives NaN. */
+function calc_(e) {
+  if (!/^[\d.+\-*\/()]+$/.test(e) || /\*\*|\/\//.test(e)) return NaN;
+  try { return Function('"use strict";return (' + e + ')')(); } catch (err) { return NaN; }
+}
 function today_() { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
 
 /** Everything the app needs, in one call. */
@@ -132,8 +137,10 @@ function getData() {
 function addEntry(p) {
   const k = String(p && p.kind), name = sheetName_(k);
   if (!name) throw new Error('Pick what you are adding.');
-  const amount = Number(p.amount);
+  const expr = String(p.amount).replace(/[\s,]/g, '');
+  const amount = calc_(expr);
   if (!(amount > 0)) throw new Error('Enter an amount greater than 0.');
+  const cell = /[+\-*\/(]/.test(expr) ? '=' + expr : amount; // keep the sum visible in the sheet
   const ds = String(p.date || '').split('-');
   if (ds.length !== 3) throw new Error('Pick a date.');
   const date = new Date(+ds[0], +ds[1] - 1, +ds[2]);
@@ -153,15 +160,15 @@ function addEntry(p) {
     if (sr.isBlank()) sr.setValue((Number(sh.getRange(row - 1, 1).getValue()) || 0) + 1);
     s(2, date); fmtDate_(sh.getRange(row, 2));
 
-    if (TYPES[k]) { s(3, desc); s(4, cat); s(5, amount); }
-    else if (k === 'dloan') { s(3, cat); s(4, amount); }            // charges/credit/status stay as your formulas
-    else if (k === 'ploan') { s(4, desc); s(5, amount); put_(sh, row, 7, amount); put_(sh, row, 8, 'Unpaid'); }
+    if (TYPES[k]) { s(3, desc); s(4, cat); s(5, cell); }
+    else if (k === 'dloan') { s(3, cat); s(4, cell); }            // charges/credit/status stay as your formulas
+    else if (k === 'ploan') { s(4, desc); s(5, cell); put_(sh, row, 7, amount); put_(sh, row, 8, 'Unpaid'); }
     else if (k === 'bc') {
-      s(5, amount);
+      s(5, cell);
       const c = sh.getRange(row, 3);
       if (c.isBlank()) c.setValue((Number(sh.getRange(row - 1, 3).getValue()) || 0) + 1);
     } else {                                                          // salary: E, F, H remain formulas
-      s(3, desc || 'Salary'); s(4, amount);
+      s(3, desc || 'Salary'); s(4, cell);
       if (Number(p.opening) > 0) put_(sh, row, 7, Number(p.opening));
     }
     SpreadsheetApp.flush();

@@ -111,7 +111,7 @@
           <form id="f" autocomplete="off" class="form-grid" style="margin-top:16px">
             <label class="full"><span>Add</span><select id="kind"></select></label>
             <label><span>Date</span><input type="date" id="date" required></label>
-            <label><span>Amount (Rs)</span><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+            <label><span>Amount (Rs)</span><input id="amt" type="text" inputmode="tel" autocomplete="off" placeholder="0 or 130*2+250" required></label>
             <label id="ldesc"><span>Description</span><input id="desc"></label>
             <label id="lcat"><span>Category</span><input id="cat" list="catlist" placeholder="Pick or type"></label>
             <datalist id="catlist"></datalist>

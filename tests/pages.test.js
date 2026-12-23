@@ -78,6 +78,6 @@ test('Netlify publishes only browser files and routes /api/money to the function
 test('the published directory contains only browser assets', () => {
   const names = fs.readdirSync(new URL('../public/', import.meta.url));
   assert.deepEqual(names.sort(), [
-    'api.js', 'desktop.html', 'desktop.js', 'index.html', 'mobile.js', 'shared.js'
+    'api.js', 'calc.js', 'desktop.html', 'desktop.js', 'index.html', 'mobile.js', 'shared.js'
   ]);
 });

@@ -1,6 +1,7 @@
 /* Desktop view for Money Desk. Data comes from the Netlify relay. */
 
 import { api } from './api.js';
+import { calc } from './calc.js';
 import {
   COL, KINDS, rs, esc, css, monthName, prevMonth, fmt,
   summarize, drawCharts, killCharts
@@ -143,7 +144,7 @@ $('#f').addEventListener('submit', async (e) => {
     toast('Saved: ' + KINDS[type].l);
     $('#amt').value = '';
     if (D.labels[type]) {
-      D.rows.push({ t: type, d: p.date, n: p.desc.trim(), c: p.cat.trim(), a: +p.amount });
+      D.rows.push({ t: type, d: p.date, n: p.desc.trim(), c: p.cat.trim(), a: calc(p.amount) });
       if (p.cat.trim() && !D.cats[type].includes(p.cat.trim())) D.cats[type].push(p.cat.trim());
       $('#desc').value = '';
       $('#cat').value = '';

@@ -137,3 +137,9 @@ test('calc_ evaluates sums and rejects other input', () => {
   assert.equal(ctx.calc_('130*2+250'), 510);
   assert.ok(Number.isNaN(ctx.calc_('alert(1)')));
 });
+
+test('joinSum_ extends a number or a formula', () => {
+  const { ctx } = loadCode();
+  assert.equal(ctx.joinSum_('', 230, '280'), '=230+280');
+  assert.equal(ctx.joinSum_('=130*2+250', 510, '40'), '=130*2+250+40');
+});

@@ -103,6 +103,8 @@ function setType(t) {
   $('#ldesc').hidden = !K.d;
   $('#lcat').hidden = !K.c;
   $('#lx').hidden = !K.x;
+  $('#lmerge').hidden = !['food', 'personal', 'home'].includes(t);
+  $('#merge').checked = true;
   $('#ldesc span').textContent = K.d || '';
   $('#lcat span').textContent = K.c || '';
   $('#lx span').textContent = K.x || '';
@@ -122,7 +124,8 @@ $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const p = {
     kind: type, date: $('#date').value, desc: $('#desc').value,
-    cat: $('#cat').value, amount: $('#amt').value, opening: $('#x').value
+    cat: $('#cat').value, amount: $('#amt').value, opening: $('#x').value,
+    merge: $('#merge').checked
   };
   const btn = $('#save');
   btn.disabled = true;

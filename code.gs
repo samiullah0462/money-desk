@@ -134,6 +134,21 @@ function getData() {
 }
 
 /** Adds an expense, loan, BC instalment or salary row. */
+const SAME_DAY = ['food', 'personal', 'home'];   // Office keeps one row per item
+
+/** Last row dated `day` (yyyy-MM-dd), or 0. */
+function dayRow_(sh, day) {
+  const v = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+  const tz = SpreadsheetApp.openById(SS_ID).getSpreadsheetTimeZone();
+  for (let i = v.length - 1; i > 0; i--) {
+    const d = parseDate_(v[i][0]);
+    if (d && Utilities.formatDate(d, tz, 'yyyy-MM-dd') === day) return i + 1;
+  }
+  return 0;
+}
+/** Appends a sum to a cell's existing formula or number. */
+function joinSum_(formula, value, expr) { return (formula || '=' + value) + '+' + expr; }
+
 function addEntry(p) {
   const k = String(p && p.kind), name = sheetName_(k);
   if (!name) throw new Error('Pick what you are adding.');
@@ -153,7 +168,20 @@ function addEntry(p) {
   try {
     const sh = SpreadsheetApp.openById(SS_ID).getSheetByName(name);
     if (!sh) throw new Error('Sheet not found: ' + name);
-    const row = nextRow_(sh, AMTCOL[k] || 5);
+    const hit = SAME_DAY.indexOf(k) >= 0 ? dayRow_(sh, p.date) : 0;
+    if (hit) {
+      const item = sh.getRange(hit, 3), total = sh.getRange(hit, 5), category = sh.getRange(hit, 4);
+      if (!total.isBlank() && p.merge !== false) {
+        const sum = joinSum_(total.getFormula(), total.getValue(), expr);
+        item.setValue(item.isBlank() ? desc : item.getValue() + ' + ' + desc);
+        total.setValue(sum);
+        if (category.isBlank()) category.setValue(cat);
+        SpreadsheetApp.flush();
+        return { ok: true, row: hit };
+      }
+    }
+    // an empty row already dated for this day is filled rather than skipped
+    const row = hit && sh.getRange(hit, 5).isBlank() ? hit : nextRow_(sh, AMTCOL[k] || 5);
     if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 1);
     const s = function (c, v) { sh.getRange(row, c).setValue(v); };
     const sr = sh.getRange(row, 1);
